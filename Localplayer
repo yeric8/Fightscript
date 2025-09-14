@@ -1,0 +1,128 @@
+-- Decompiler will be improved VERY SOON!
+-- Decompiled with Konstant V2.1, a fast Luau decompiler made in Luau by plusgiant5 (https://discord.gg/brNTY8nX8t)
+-- Decompiled on 2025-09-14 04:44:50
+-- Luau version 6, Types version 3
+-- Time taken: 0.002715 seconds
+
+local Character_upvr = game:GetService("Players").LocalPlayer.Character
+if not Character_upvr then
+	Character_upvr = game:GetService("Players").LocalPlayer.CharacterAdded:Wait()
+end
+local Humanoid_upvr = Character_upvr:WaitForChild("Humanoid")
+local var4_upvw
+local function stopFlying_upvr() -- Line 17, Named "stopFlying"
+	--[[ Upvalues[3]:
+		[1]: var4_upvw (read and write)
+		[2]: Character_upvr (readonly)
+		[3]: Humanoid_upvr (readonly)
+	]]
+	if var4_upvw then
+		var4_upvw:Disconnect()
+		var4_upvw = nil
+	end
+	local HumanoidRootPart = Character_upvr:FindFirstChild("HumanoidRootPart")
+	if HumanoidRootPart then
+		if HumanoidRootPart:FindFirstChild("FlightGyro") then
+			HumanoidRootPart.FlightGyro:Destroy()
+		end
+		if HumanoidRootPart:FindFirstChild("FlightVelocity") then
+			HumanoidRootPart.FlightVelocity:Destroy()
+		end
+	end
+	if Humanoid_upvr and 0 < Humanoid_upvr.Health then
+		Humanoid_upvr.PlatformStand = false
+	end
+end
+local RunService_upvr = game:GetService("RunService")
+local UserInputService_upvr = game:GetService("UserInputService")
+local function startFlying_upvr() -- Line 34, Named "startFlying"
+	--[[ Upvalues[6]:
+		[1]: stopFlying_upvr (readonly)
+		[2]: Character_upvr (readonly)
+		[3]: Humanoid_upvr (readonly)
+		[4]: var4_upvw (read and write)
+		[5]: RunService_upvr (readonly)
+		[6]: UserInputService_upvr (readonly)
+	]]
+	stopFlying_upvr()
+	local HumanoidRootPart_2 = Character_upvr:WaitForChild("HumanoidRootPart")
+	if not HumanoidRootPart_2 or not Humanoid_upvr or 0 >= Humanoid_upvr.Health then
+	else
+		Humanoid_upvr.PlatformStand = true
+		local BodyGyro_upvr = Instance.new("BodyGyro")
+		BodyGyro_upvr.Name = "FlightGyro"
+		BodyGyro_upvr.MaxTorque = Vector3.new(math.huge, math.huge, math.huge)
+		BodyGyro_upvr.P = 50000
+		BodyGyro_upvr.Parent = HumanoidRootPart_2
+		local BodyVelocity_upvr = Instance.new("BodyVelocity")
+		BodyVelocity_upvr.Name = "FlightVelocity"
+		BodyVelocity_upvr.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+		BodyVelocity_upvr.Velocity = Vector3.new(0, 0, 0)
+		BodyVelocity_upvr.Parent = HumanoidRootPart_2
+		var4_upvw = RunService_upvr.Heartbeat:Connect(function() -- Line 54
+			--[[ Upvalues[4]:
+				[1]: BodyGyro_upvr (readonly)
+				[2]: BodyVelocity_upvr (readonly)
+				[3]: stopFlying_upvr (copied, readonly)
+				[4]: UserInputService_upvr (copied, readonly)
+			]]
+			-- KONSTANTWARNING: Variable analysis failed. Output will have some incorrect variable assignments
+			local CurrentCamera = workspace.CurrentCamera
+			local var13
+			local function INLINED() -- Internal function, doesn't exist in bytecode
+				var13 = BodyGyro_upvr.Parent
+				return var13
+			end
+			local function INLINED_2() -- Internal function, doesn't exist in bytecode
+				var13 = BodyVelocity_upvr.Parent
+				return var13
+			end
+			if not CurrentCamera or not INLINED() or not INLINED_2() then
+				var13 = stopFlying_upvr
+				var13()
+			else
+				var13 = BodyGyro_upvr
+				var13.CFrame = CurrentCamera.CFrame
+				var13 = Vector3.new()
+				if UserInputService_upvr:IsKeyDown(Enum.KeyCode.W) then
+					var13 += Vector3.new(0, 0, -1)
+				end
+				if UserInputService_upvr:IsKeyDown(Enum.KeyCode.S) then
+					var13 += Vector3.new(0, 0, 1)
+				end
+				if UserInputService_upvr:IsKeyDown(Enum.KeyCode.A) then
+					var13 += Vector3.new(-1, 0, 0)
+				end
+				if UserInputService_upvr:IsKeyDown(Enum.KeyCode.D) then
+					var13 += Vector3.new(1, 0, 0)
+				end
+				if UserInputService_upvr:IsKeyDown(Enum.KeyCode.Space) then
+					var13 += Vector3.new(0, 1, 0)
+				end
+				if UserInputService_upvr:IsKeyDown(Enum.KeyCode.LeftControl) then
+					var13 += Vector3.new(0, -1, 0)
+				end
+				if UserInputService_upvr:IsKeyDown(Enum.KeyCode.LeftShift) then
+				else
+				end
+				if 0.01 < var13.Magnitude then
+					BodyVelocity_upvr.Velocity = CurrentCamera.CFrame:VectorToWorldSpace(var13.Unit) * 60
+					return
+				end
+				BodyVelocity_upvr.Velocity = Vector3.new(0, 0, 0)
+			end
+		end)
+	end
+end
+Character_upvr:GetAttributeChangedSignal("IsFlying"):Connect(function() -- Line 82
+	--[[ Upvalues[3]:
+		[1]: Character_upvr (readonly)
+		[2]: startFlying_upvr (readonly)
+		[3]: stopFlying_upvr (readonly)
+	]]
+	if Character_upvr:GetAttribute("IsFlying") then
+		startFlying_upvr()
+	else
+		stopFlying_upvr()
+	end
+end)
